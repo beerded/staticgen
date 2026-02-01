@@ -33,4 +33,24 @@ class LeafNode(HTMLNode):
         return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
 
     def __repr__(self):
-        return f"<HTMLNODE> tag: {self.tag}\nvalue: {self.value}\nprops: {self.props}"
+        return f"<LEAFNODE> tag: {self.tag}\nvalue: {self.value}\nprops: {self.props}"
+
+
+class ParentNode(HTMLNode):
+    def __init__(self, tag, children, props=None):
+        super().__init__(tag=tag, children=children, value=None, props=props)
+
+    def to_html(self):
+        if not self.tag:
+            raise ValueError("Parent Node must have tag")
+        if not self.children:
+            raise ValueError("Parent Node must have children")
+
+        outer_html = f"<{self.tag}{self.props_to_html()}>"
+        for child in self.children:
+            outer_html+=f"{child.to_html()}"
+
+        return f"{outer_html}</{self.tag}>"
+
+    def __repr__(self):
+        return f"<PARENTNODE> tag: {self.tag}\nchildren: {self.children}\nprops: {self.props}"
