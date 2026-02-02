@@ -73,3 +73,5 @@ class TestParentNode(unittest.TestCase):
             parent_node.to_html()
 
         self.assertTrue('Parent Node must have tag' in str(context.exception))
+
+
