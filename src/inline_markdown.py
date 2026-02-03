@@ -24,11 +24,11 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
     return new_nodes
 
 def extract_markdown_images(text):
-    image_regexp=r"!\[(.*?)\]\((https?:\/\/[a-z,A-Z,0-9,/,\.]+)\)"
+    image_regexp=r"!\[([^\[\]]*)\]\(([^\(\)]*)\)"
     matches = re.findall(image_regexp, text)
     return matches
 
 def extract_markdown_links(text):
-    image_regexp=r"(?<!!)\[(.*?)\]\((https?:\/\/[a-z,A-Z,0-9,/,\.]+)\)"
+    image_regexp=r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
     matches = re.findall(image_regexp, text)
     return matches
