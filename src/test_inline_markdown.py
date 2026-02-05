@@ -3,7 +3,9 @@ import unittest
 from textnode import TextNode, TextType
 from inline_markdown import (split_nodes_delimiter,
                              extract_markdown_images,
-                             extract_markdown_links)
+                             extract_markdown_links,
+                             split_nodes_image,
+                             split_nodes_link)
 
 
 class TestSplitNodesDelimiter(unittest.TestCase):
@@ -128,3 +130,131 @@ class TestExtractMarkdownLinks(unittest.TestCase):
         text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and [obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
         matches = extract_markdown_links(text)
         self.assertListEqual([("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")], matches)
+
+
+class TestSplitNodesImage(unittest.TestCase):
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertEqual(len(new_nodes), len(split_nodes_image([node])))
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode("second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png")
+            ],
+            new_nodes,
+        )
+    def test_split_images_one_image_one_link(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another [second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another [second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+    def test_split_images_no_images_or_links(self):
+        node = TextNode(
+            "This is text with an image[](https://i.imgur.com/zjjcJKZ.png) and another second image[](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [TextNode("This is text with an image[](https://i.imgur.com/zjjcJKZ.png) and another second image[](https://i.imgur.com/3elNhQu.png)", TextType.TEXT)],
+            new_nodes,
+        )
+
+    def test_split_images_multiple_nodes(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another [second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        nodes = [node]
+        nodes.append(TextNode("Foowee, check ![this](monkey.gif) out!", TextType.TEXT))
+        new_nodes = split_nodes_image(nodes)
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another [second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT),
+                TextNode("Foowee, check ", TextType.TEXT),
+                TextNode("this", TextType.IMAGE, "monkey.gif"),
+                TextNode(" out!", TextType.TEXT)
+            ],
+            new_nodes,
+        )
+
+
+class TestSplitNodesLink(unittest.TestCase):
+    def test_split_links(self):
+        node = TextNode(
+            "This is text with a [link](https://i.imgur.com/zjjcJKZ.png) and another [second link](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertEqual(len(new_nodes), 4)
+        self.assertListEqual(
+            [
+                TextNode("This is text with a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode("second link", TextType.LINK, "https://i.imgur.com/3elNhQu.png")
+            ],
+            new_nodes,
+        )
+
+    def test_split_links_one_image_one_link(self):
+        node = TextNode(
+            "This is text with a [link](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ![second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links_no_images_or_links(self):
+        node = TextNode(
+            "This is text with an image](https://i.imgur.com/zjjcJKZ.png) and another second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [TextNode("This is text with an image](https://i.imgur.com/zjjcJKZ.png) and another second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT)],
+            new_nodes,
+        )
+
+    def test_split_links_multiple_nodes(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another [link](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        nodes = [node]
+        nodes.append(TextNode("Foowee, check [this](monkey.gif) out!", TextType.TEXT))
+        new_nodes = split_nodes_link(nodes)
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "https://i.imgur.com/3elNhQu.png"),
+                TextNode("Foowee, check ", TextType.TEXT),
+                TextNode("this", TextType.LINK, "monkey.gif"),
+                TextNode(" out!", TextType.TEXT)
+            ],
+            new_nodes,
+        )
