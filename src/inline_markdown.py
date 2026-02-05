@@ -71,9 +71,9 @@ def split_nodes_link(old_nodes):
         for match in matches:
             (link_text, link_addr) = match
             sections = original_text.split(f"[{link_text}]({link_addr})", 1)
-            before_image = sections[0]
-            if before_image:
-                new_nodes.append(TextNode(before_image, TextType.TEXT))
+            before_link = sections[0]
+            if before_link:
+                new_nodes.append(TextNode(before_link, TextType.TEXT))
             new_nodes.append(TextNode(link_text, TextType.LINK, link_addr))
             if len(sections) > 1:
                 original_text = sections[1]
