@@ -74,4 +74,5 @@ class TestParentNode(unittest.TestCase):
 
         self.assertTrue('Parent Node must have tag' in str(context.exception))
 
-
+if __name__ == "__main__":
+    unittest.main()
