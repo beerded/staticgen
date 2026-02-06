@@ -11,18 +11,18 @@ class TestHTMLNode(unittest.TestCase):
         }
         node = HTMLNode(props=props)
         expected = ' href="https://www.google.com" img="foo.jpg"'
-        self.assertEquals(node.props_to_html(), expected)
+        self.assertEqual(node.props_to_html(), expected)
 
     def test_props_to_html_empty_props(self):
         props = {}
         node = HTMLNode(props=props)
         expected = ''
-        self.assertEquals(node.props_to_html(), expected)
+        self.assertEqual(node.props_to_html(), expected)
 
     def test_props_to_html_no_props(self):
         node = HTMLNode()
         expected = ''
-        self.assertEquals(node.props_to_html(), expected)
+        self.assertEqual(node.props_to_html(), expected)
 
 
 class TestLeafNode(unittest.TestCase):
