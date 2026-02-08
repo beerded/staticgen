@@ -14,20 +14,20 @@ def markdown_to_blocks(markdown):
     return blocks
 
 def block_to_block_type(block):
-    if re.match(r"\#{1,6} ", block):
+    lines = block.split("\n")
+    if re.match(r"\#{1,6} ", lines[0]):
         return BlockType.HEADING
     if re.match(r"`{3}\n[\s\S]*?`{3}$", block):
         return BlockType.CODE
-    lines = block.split("\n")
     if all([line.startswith(">") for line in lines]):
         return BlockType.QUOTE
     if all([line.startswith("- ") for line in lines]):
         return BlockType.UNORDEREDLIST
-    isORDEREDLIST = True
-    for i in range(1, len(lines)+1):
-        isORDEREDLIST = lines[i-1].startswith(f"{i}. ") and isORDEREDLIST
-    if isORDEREDLIST:
+    if lines[0].startswith("1. "):
+        for i in range(1, len(lines)+1):
+            isORDEREDLIST = lines[i-1].startswith(f"{i}. ")
+            if not isORDEREDLIST:
+                return BlockType.PARAGRAPH
         return BlockType.ORDEREDLIST
-    else:
-        return BlockType.PARAGRAPH
+    return BlockType.PARAGRAPH
 
