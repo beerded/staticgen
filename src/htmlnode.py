@@ -47,10 +47,11 @@ class ParentNode(HTMLNode):
             raise ValueError("Parent Node must have children")
 
         outer_html = f"<{self.tag}{self.props_to_html()}>"
+        children_html = ""
         for child in self.children:
-            outer_html+=f"{child.to_html()}"
+            children_html += child.to_html()
 
-        return f"{outer_html}</{self.tag}>"
+        return f"<{self.tag}{self.props_to_html()}>{children_html}</{self.tag}>"
 
     def __repr__(self):
         return f"<PARENTNODE> tag: {self.tag}\nchildren: {self.children}\nprops: {self.props}"
