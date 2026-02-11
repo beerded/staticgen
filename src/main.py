@@ -31,17 +31,16 @@ def copy_directory_contents(source_dir, dest_dir):
     if os.listdir(dest_dir) != []:
         raise ValueError(f"Error, {dest_dir} has not been properly cleaned")
     src_contents = os.listdir(source_dir)
-    src_files = list(filter(lambda x: os.path.isfile(os.path.join(source_dir, x)), src_contents))
-    src_dirs = list(filter(lambda x: not os.path.isfile(os.path.join(source_dir, x)), src_contents))
-    for file in src_files:
-        file_path = os.path.join(source_dir, file)
-        print(f"copying {file_path} to {dest_dir}")
-        shutil.copy(file_path, dest_dir)
-    for directory in src_dirs:
-        new_dest_dir = os.path.join(dest_dir, directory)
-        print(f"creating {new_dest_dir}")
-        os.mkdir(new_dest_dir)
-        copy_directory_contents(os.path.join(source_dir, directory), new_dest_dir)
+    for item in src_contents:
+        src_path = os.path.join(source_dir, item)
+        dest_path = os.path.join(dest_dir, item)
+        if os.path.isfile(src_path):
+            print(f"copying {src_path} to {dest_path}")
+            shutil.copy(src_path, dest_path)
+        else:
+            print(f"creating {dest_path}")
+            os.mkdir(dest_path)
+            copy_directory_contents(src_path, dest_path)
 
 def main():
     try:
