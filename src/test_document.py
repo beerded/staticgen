@@ -1,6 +1,6 @@
 import unittest
 
-from document import markdown_to_html_node
+from document import markdown_to_html_node, extract_title
 
 class TestMarkdownToHTMLNode(unittest.TestCase):
     def test_paragraphs(self):
@@ -154,4 +154,52 @@ This is a paragraph, but here is a quote:
         self.assertEqual(
             html,
             "<div><h3>### This is an h3 header</h3></div>"
+        )
+
+
+class TestExtractTitle(unittest.TestCase):
+    def test_simple_title(self):
+        md = """
+# This is a title with no trailing whitespace
+
+And this is _just_ a paragraph
+"""
+        title = extract_title(md)
+        self.assertEqual(
+            title,
+            "This is a title with no trailing whitespace"
+        )
+
+    def test_h2_title(self):
+        md = """
+## This is a title with no trailing whitespace
+
+And this is _just_ a paragraph
+"""
+        with self.assertRaises(ValueError) as context:
+            title = extract_title(md)
+        self.assertTrue('No title found in markdown' in str(context.exception))
+
+    def test_title_in_different_order(self):
+        md = """
+And this is _just_ a paragraph
+
+# This is a title with no trailing whitespace
+"""
+        title = extract_title(md)
+        self.assertEqual(
+            title,
+            "This is a title with no trailing whitespace"
+        )
+
+    def test_title_with_trailing_whitespace(self):
+        md = """
+# This is a title with trailing whitespace  
+
+And this is _just_ a paragraph
+"""
+        title = extract_title(md)
+        self.assertEqual(
+            title,
+            "This is a title with trailing whitespace"
         )

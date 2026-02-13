@@ -23,6 +23,22 @@ def markdown_to_html_node(markdown):
     parent_node = ParentNode("div", children=nodes)
     return parent_node
 
+def extract_title(markdown):
+    """
+    Extracts the h1 header from the markdown file and returns it
+
+    Raises an exception if there is no h1 header
+    """
+    blocks = markdown_to_blocks(markdown)
+    for block in blocks:
+        if block_to_block_type(block) == BlockType.HEADING:
+            html_node = heading_to_html_node(block)
+            if html_node.tag == "h1":
+                title = block[2:]
+                return title.strip()
+    raise ValueError(f"No title found in markdown document")
+
+
 def markdown_block_to_html_node(block, blocktype):
     """
     Creates an HTMLNode with the data from block based on
