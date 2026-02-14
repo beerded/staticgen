@@ -20,7 +20,6 @@ def generate_page(from_path, template_path, dest_path):
         template = f.read()
 
     html_node = markdown_to_html_node(md)
-#   print(f"node: {html_node}")
     html_string = html_node.to_html()
     title = extract_title(md)
     page_html = template.replace("{{ Title }}", title)
@@ -32,4 +31,22 @@ def generate_page(from_path, template_path, dest_path):
     with open(dest_path, 'w', encoding="utf-8") as f:
         f.write(page_html)
 
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    """
+    Crawl every entry in the `content` directory
+
+    Generates a new .html file using the template file found in `template_path`
+
+    """
+    items = os.listdir(dir_path_content)
+    for item in items:
+        item_path = os.path.join(dir_path_content, item)
+        if os.path.isfile(item_path):
+            if item_path[-3:] == ".md":
+                dest_path = os.path.join(dest_dir_path, item)
+                dest_path = f"{dest_path[:-3]}.html"
+                generate_page(item_path, template_path, dest_path)
+        else:
+            dest_path = os.path.join(dest_dir_path, item)
+            generate_pages_recursive(item_path, template_path, dest_path)
 
