@@ -2,6 +2,7 @@ import os
 import shutil
 import sys
 from textnode import TextNode, TextType
+from page_generator import generate_page
 
 def clean_copy(source_dir, dest_dir):
     # Delete the existing contents first
@@ -45,6 +46,10 @@ def copy_directory_contents(source_dir, dest_dir):
 def main():
     try:
         clean_copy("static", "public")
+        generate_page("content/index.md", "template.html", "public/index.html")
+    except ValueError as e:
+        print(f"ValueError: {e}")
+        sys.exit(1)
     except Exception as e:
         print(f"Exception: {e}")
         sys.exit(1)
