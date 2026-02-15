@@ -31,11 +31,8 @@ def extract_title(markdown):
     """
     blocks = markdown_to_blocks(markdown)
     for block in blocks:
-        if block_to_block_type(block) == BlockType.HEADING:
-            html_node = heading_to_html_node(block)
-            if html_node.tag == "h1":
-                title = block[2:]
-                return title.strip()
+        if block_to_block_type(block) == BlockType.HEADING and block.startswith("# "):
+            return block[2:].strip()
     raise ValueError(f"No title found in markdown document")
 
 
