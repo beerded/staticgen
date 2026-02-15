@@ -1,7 +1,7 @@
 import os
 from document import markdown_to_html_node, extract_title
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     """
     Reads markdown file at `from path` and creates an html page at
     `dest_path` according to the template in `template_path`
@@ -24,6 +24,8 @@ def generate_page(from_path, template_path, dest_path):
     title = extract_title(md)
     page_html = template.replace("{{ Title }}", title)
     page_html = page_html.replace("{{ Content }}", html_string)
+    page_html = page_html.replace("href=\"/", f"href=\"{basepath}")
+    page_html = page_html.replace("src=\"/", f"src=\"{basepath}")
 
     if not os.path.exists(os.path.dirname(dest_path)):
         os.makedirs(os.path.dirname(dest_path), exist_ok=True)
@@ -31,7 +33,7 @@ def generate_page(from_path, template_path, dest_path):
     with open(dest_path, 'w', encoding="utf-8") as f:
         f.write(page_html)
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     """
     Crawl every entry in the `content` directory
 
@@ -45,8 +47,8 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
             if item_path[-3:] == ".md":
                 dest_path = os.path.join(dest_dir_path, item)
                 dest_path = f"{dest_path[:-3]}.html"
-                generate_page(item_path, template_path, dest_path)
+                generate_page(item_path, template_path, dest_path, basepath)
         else:
             dest_path = os.path.join(dest_dir_path, item)
-            generate_pages_recursive(item_path, template_path, dest_path)
+            generate_pages_recursive(item_path, template_path, dest_path, basepath)
 

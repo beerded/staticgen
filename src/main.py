@@ -4,6 +4,8 @@ import sys
 from textnode import TextNode, TextType
 from page_generator import generate_pages_recursive
 
+DESTINATION = "docs"
+
 def clean_copy(source_dir, dest_dir):
     # Delete the existing contents first
     delete_directory_contents(dest_dir)
@@ -44,9 +46,13 @@ def copy_directory_contents(source_dir, dest_dir):
             copy_directory_contents(src_path, dest_path)
 
 def main():
+    basepath = "/"
+    if len(sys.argv) > 1:
+        basepath = sys.argv[1]
     try:
-        clean_copy("static", "public")
-        generate_pages_recursive("content", "template.html", "public")
+        print(f"Basepath: {basepath}")
+        clean_copy("static", DESTINATION)
+        generate_pages_recursive("content", "template.html", DESTINATION, basepath)
     except ValueError as e:
         print(f"ValueError: {e}")
         sys.exit(1)
